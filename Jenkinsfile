@@ -59,7 +59,11 @@ pipeline {
       when { branch 'main' }
       steps {
         script {
-          env.RELEASE_VERSION = "v${new Date().format('yyyyMMdd')}-${env.GIT_COMMIT.take(7)}"
+          // Con hora incluida: "previous" en el rollback ordena las carpetas
+          // releases/ por nombre, y dos despliegues el mismo dia no se pueden
+          // distinguir solo por el sha (sin orden cronologico).
+          def now = new Date()
+          env.RELEASE_VERSION = "v${now.format('yyyyMMdd')}T${now.format('HHmm')}-${env.GIT_COMMIT.take(7)}"
         }
         sh """
           # Copia versionada para poder restaurarla despues con el job de rollback
