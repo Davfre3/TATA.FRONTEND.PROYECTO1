@@ -82,7 +82,9 @@ pipeline {
 
   post {
     always {
-      cleanWs()
+      // El plugin Workspace Cleanup no esta instalado; deleteDir() es un paso
+      // nativo de Pipeline (no necesita plugin) y hace lo mismo.
+      deleteDir()
     }
   }
 }
