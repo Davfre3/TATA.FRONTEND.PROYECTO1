@@ -57,8 +57,12 @@ pipeline {
             def prArgs = env.CHANGE_ID
               ? "-Dsonar.pullrequest.key=${env.CHANGE_ID} -Dsonar.pullrequest.branch=${env.CHANGE_BRANCH} -Dsonar.pullrequest.base=${env.CHANGE_TARGET}"
               : "-Dsonar.branch.name=${env.BRANCH_NAME}"
+            // sonarqube-scanner@3 (npm) descarga un sonar-scanner-cli viejo que no hace
+            // JRE auto-provisioning y falla con "Java 17 is not supported" aunque el
+            // agente tenga Java 21. @sonar/scan es el scanner oficial actual (reemplaza
+            // a sonarqube-scanner) y si hace auto-provisioning de su propio JRE.
             sh """
-              npx -y sonarqube-scanner@3 \
+              npx -y @sonar/scan \
                 -Dsonar.token=\$SONAR_TOKEN \
                 -Dsonar.qualitygate.wait=true \
                 -Dsonar.qualitygate.timeout=300 \
