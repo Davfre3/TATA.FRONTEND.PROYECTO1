@@ -18,13 +18,27 @@ pipeline {
       }
     }
 
-    stage('API_URL desde SSM') {
+    stage('API_URL desde SSM (solo main; en PR no depende de red/)') {
       steps {
         script {
-          env.API_URL = sh(
-            script: "aws ssm get-parameter --name /sli/api-url --region ${AWS_REGION} --query Parameter.Value --output text",
-            returnStdout: true
-          ).trim()
+          if (env.BRANCH_NAME == 'main') {
+            // "|| true" para que el paso sh nunca lance la excepcion generica de
+            // Jenkins por exit code != 0: se decide el mensaje de error aqui mismo,
+            // leyendo lo que imprimio el CLI (stdout+stderr combinados).
+            def raw = sh(
+              script: "aws ssm get-parameter --name /sli/api-url --region ${AWS_REGION} --query Parameter.Value --output text 2>&1 || true",
+              returnStdout: true
+            ).trim()
+            if (!raw || raw.contains('ParameterNotFound') || raw.startsWith('An error occurred')) {
+              error("red/ no esta desplegada: sube red/ antes de desplegar el frontend (SSM /sli/api-url no existe)")
+            }
+            env.API_URL = raw
+          } else {
+            // PR (o cualquier otra rama): el CI de un PR no debe depender de que
+            // red/ este arriba. Relleno solo para que el build compile; este
+            // artefacto nunca se despliega (la etapa de deploy es "when branch main").
+            env.API_URL = "https://api.invalid"
+          }
         }
         echo "API_URL = ${env.API_URL}"
       }
