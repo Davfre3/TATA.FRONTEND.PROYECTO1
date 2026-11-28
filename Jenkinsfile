@@ -29,7 +29,8 @@ pipeline {
               script: "aws ssm get-parameter --name /sli/api-url --region ${AWS_REGION} --query Parameter.Value --output text 2>&1 || true",
               returnStdout: true
             ).trim()
-            if (!raw || raw.contains('ParameterNotFound') || raw.startsWith('An error occurred')) {
+            def lower = raw.toLowerCase()
+            if (!raw || raw.contains('ParameterNotFound') || lower.contains('error occurred') || lower.contains('[error]')) {
               error("red/ no esta desplegada: sube red/ antes de desplegar el frontend (SSM /sli/api-url no existe)")
             }
             env.API_URL = raw
