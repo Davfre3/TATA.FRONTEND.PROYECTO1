@@ -1,0 +1,83 @@
+pipeline {
+  agent any
+
+  options {
+    disableConcurrentBuilds()
+    timestamps()
+  }
+
+  environment {
+    AWS_REGION      = 'us-east-2'
+    FRONTEND_BUCKET = 'sli-frontend-520526794384'
+  }
+
+  stages {
+    stage('Install') {
+      steps {
+        sh 'npm ci'
+      }
+    }
+
+    stage('API_URL desde SSM') {
+      steps {
+        script {
+          env.API_URL = sh(
+            script: "aws ssm get-parameter --name /sli/api-url --region ${AWS_REGION} --query Parameter.Value --output text",
+            returnStdout: true
+          ).trim()
+        }
+        echo "API_URL = ${env.API_URL}"
+      }
+    }
+
+    stage('Build') {
+      steps {
+        sh 'npm run build'
+      }
+    }
+
+    stage('SonarCloud (sin cobertura: el proyecto no tiene pruebas)') {
+      steps {
+        withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+          script {
+            def prArgs = env.CHANGE_ID
+              ? "-Dsonar.pullrequest.key=${env.CHANGE_ID} -Dsonar.pullrequest.branch=${env.CHANGE_BRANCH} -Dsonar.pullrequest.base=${env.CHANGE_TARGET}"
+              : "-Dsonar.branch.name=${env.BRANCH_NAME}"
+            sh """
+              npx -y sonarqube-scanner@3 \
+                -Dsonar.token=\$SONAR_TOKEN \
+                -Dsonar.qualitygate.wait=true \
+                ${prArgs}
+            """
+          }
+        }
+      }
+    }
+
+    stage('Deploy a S3 + invalidar CloudFront (solo main)') {
+      when { branch 'main' }
+      steps {
+        script {
+          env.RELEASE_VERSION = "v${new Date().format('yyyyMMdd')}-${env.GIT_COMMIT.take(7)}"
+        }
+        sh """
+          # Copia versionada para poder restaurarla despues con el job de rollback
+          aws s3 sync dist/spa/ s3://${FRONTEND_BUCKET}/releases/${RELEASE_VERSION}/ --delete --region ${AWS_REGION}
+          # Sitio activo: CloudFront lee directo de la raiz del bucket
+          aws s3 sync dist/spa/ s3://${FRONTEND_BUCKET}/ --delete --exclude "releases/*" --region ${AWS_REGION}
+
+          DIST_ID=\$(aws cloudfront list-distributions --region ${AWS_REGION} \
+            --query "DistributionList.Items[?Origins.Items[0].DomainName=='${FRONTEND_BUCKET}.s3.${AWS_REGION}.amazonaws.com'].Id" \
+            --output text)
+          aws cloudfront create-invalidation --distribution-id "\$DIST_ID" --paths "/*" --region ${AWS_REGION}
+        """
+      }
+    }
+  }
+
+  post {
+    always {
+      cleanWs()
+    }
+  }
+}
