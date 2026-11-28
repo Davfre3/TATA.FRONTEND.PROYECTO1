@@ -78,6 +78,7 @@ pipeline {
             // a sonarqube-scanner) y si hace auto-provisioning de su propio JRE.
             def status = sh(
               script: """
+                set +e
                 npx -y @sonar/scan \
                   -Dsonar.token=\$SONAR_TOKEN \
                   -Dsonar.qualitygate.wait=true \
