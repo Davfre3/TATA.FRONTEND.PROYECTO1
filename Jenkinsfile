@@ -47,6 +47,7 @@ pipeline {
               npx -y sonarqube-scanner@3 \
                 -Dsonar.token=\$SONAR_TOKEN \
                 -Dsonar.qualitygate.wait=true \
+                -Dsonar.qualitygate.timeout=300 \
                 ${prArgs}
             """
           }
