@@ -141,6 +141,10 @@ pipeline {
             --query "DistributionList.Items[?Origins.Items[0].DomainName=='${FRONTEND_BUCKET}.s3.${AWS_REGION}.amazonaws.com'].Id" \
             --output text)
           aws cloudfront create-invalidation --distribution-id "\$DIST_ID" --paths "/*" --region ${AWS_REGION}
+
+          # Punto en el dashboard sli-observabilidad (panel "Versiones desplegadas")
+          aws cloudwatch put-metric-data --region ${AWS_REGION} --namespace SLI/Deploy \
+            --metric-name Deploy --dimensions Componente=frontend,Version=${RELEASE_VERSION} --value 1
         """
       }
     }
