@@ -45,6 +45,25 @@ pipeline {
       }
     }
 
+    stage('Version') {
+      steps {
+        script {
+          if (env.BRANCH_NAME == 'main') {
+            // Misma fuente que RELEASE_VERSION (etapa de deploy, mas abajo): se
+            // calcula una sola vez aqui para que el valor horneado en el bundle
+            // (APP_VERSION, via quasar.config.js) y el nombre de la carpeta en
+            // releases/ sean exactamente el mismo tag.
+            def now = new Date()
+            env.APP_VERSION = "v${now.format('yyyyMMdd')}T${now.format('HHmm')}-${env.GIT_COMMIT.take(7)}"
+          } else {
+            // PR (o cualquier otra rama): no se despliega, el bundle no importa.
+            env.APP_VERSION = 'dev'
+          }
+        }
+        echo "APP_VERSION = ${env.APP_VERSION}"
+      }
+    }
+
     stage('Build') {
       steps {
         sh 'npm run build'
@@ -107,11 +126,10 @@ pipeline {
       when { branch 'main' }
       steps {
         script {
-          // Con hora incluida: "previous" en el rollback ordena las carpetas
-          // releases/ por nombre, y dos despliegues el mismo dia no se pueden
-          // distinguir solo por el sha (sin orden cronologico).
-          def now = new Date()
-          env.RELEASE_VERSION = "v${now.format('yyyyMMdd')}T${now.format('HHmm')}-${env.GIT_COMMIT.take(7)}"
+          // Mismo tag que APP_VERSION (etapa 'Version', antes del Build): asi la
+          // version horneada en el bundle coincide con el nombre de la carpeta
+          // en releases/ que el rollback usa para restaurar.
+          env.RELEASE_VERSION = env.APP_VERSION
         }
         sh """
           # Copia versionada para poder restaurarla despues con el job de rollback

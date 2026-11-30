@@ -91,6 +91,10 @@
           Credenciales demo:<br />
           usuario@tcs.com / tcs2024
         </div>
+
+        <div class="text-center text-grey-5 text-caption q-mt-sm app-version">
+          {{ appVersion }}
+        </div>
       </q-card>
     </div>
 
@@ -122,6 +126,7 @@ export default {
       isPwd: true, // 👈 Ocultar/mostrar contraseña
       resetEmail: '',
       showResetDialog: false,
+      appVersion: process.env.APP_VERSION || 'dev',
 
       slides: [
         {

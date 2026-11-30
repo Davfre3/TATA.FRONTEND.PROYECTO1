@@ -51,8 +51,11 @@ export default defineConfig((/* ctx */) => {
       // publicPath: '/',
       // analyze: true,
       // URL del API Gateway, inyectada en build time (CI) via la env var API_URL. Sin localhost fijo.
+      // APP_VERSION: mismo tag vYYYYMMDDTHHMM-sha7 que Jenkins usa para la carpeta de
+      // releases/ y el tag en ECR; en builds de PR no se setea, por eso cae a "dev".
       env: {
         API_URL: process.env.API_URL || 'http://localhost:5260',
+        APP_VERSION: process.env.APP_VERSION || 'dev',
       },
       // rawDefine: {}
       // ignorePublicFolder: true,
