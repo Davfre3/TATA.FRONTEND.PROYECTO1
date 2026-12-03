@@ -398,7 +398,7 @@ const resetearFormulario = () => {
 }
 
 const irAPredicciones = () => {
-  router.push({ name: 'predicciones-dashboard' })
+  void router.push({ name: 'predicciones-dashboard' })
 }
 
 const formatearFecha = (fecha) => {

@@ -91,6 +91,10 @@
           Credenciales demo:<br />
           usuario@tcs.com / tcs2024
         </div>
+
+        <div class="text-center text-grey-5 text-caption q-mt-sm app-version">
+          {{ appVersion }}
+        </div>
       </q-card>
     </div>
 
@@ -122,6 +126,7 @@ export default {
       isPwd: true, // 👈 Ocultar/mostrar contraseña
       resetEmail: '',
       showResetDialog: false,
+      appVersion: process.env.APP_VERSION || 'dev',
 
       slides: [
         {
@@ -176,6 +181,18 @@ export default {
 
         // Guardar token, usuario y permisos usando el nuevo método setAuth
         authStore.setAuth(response.data)
+
+        // Canjear (un solo uso) el ticket de la sesión recién creada en Redis.
+        // No bloquea el login si falla: el usuario ya tiene un JWT válido.
+        if (response.data.ticket) {
+          try {
+            await this.$api.post('/api/usuario/confirmar-sesion', {
+              ticket: response.data.ticket,
+            })
+          } catch {
+            // console.warn('No se pudo confirmar el ticket de sesión')
+          }
+        }
 
         // console.log('✅ Sesión iniciada exitosamente')
         // console.log('Usuario:', response.data.username)

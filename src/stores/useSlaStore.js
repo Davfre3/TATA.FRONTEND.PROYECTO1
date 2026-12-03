@@ -47,8 +47,9 @@ export const useSlaStore = defineStore('sla', {
      * Determina el endpoint correcto
      */
     async _getEndpoint(resource) {
-      if (this.apiPrefix === '/api') return `/api/${resource}`
-      if (this.apiPrefix === '') return `/${resource}`
+      if (this.apiPrefix !== null) {
+        return this.apiPrefix ? `${this.apiPrefix}/${resource}` : `/${resource}`
+      }
 
       // Si no sabemos, probamos
       try {
