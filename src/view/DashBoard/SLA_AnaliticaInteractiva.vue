@@ -799,7 +799,7 @@ watch(agruparPor, async () => {
 
 watch(vistaUnificada, () => {
   if (graficos.value.length > 0) {
-    nextTick(() => {
+    void nextTick(() => {
       if (vistaUnificada.value) {
         crearGraficoUnificado()
       } else {

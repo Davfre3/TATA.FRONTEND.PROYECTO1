@@ -652,7 +652,8 @@ const tiposSlaDisponiblesFiltrados = computed(() => {
 
 // Watch para detectar cambios en los filtros de chips
 watch(rolesActivos, (nuevosRoles) => {
-  if (JSON.stringify(nuevosRoles.sort()) !== JSON.stringify(rolesSeleccionados.value.sort())) {
+  const ordenar = (lista) => [...lista].sort((a, b) => String(a).localeCompare(String(b)))
+  if (JSON.stringify(ordenar(nuevosRoles)) !== JSON.stringify(ordenar(rolesSeleccionados.value))) {
     rolesSeleccionados.value = [...nuevosRoles]
     void cargarDashboard()
   }

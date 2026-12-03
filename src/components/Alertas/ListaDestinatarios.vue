@@ -159,8 +159,8 @@ const emitirFiltros = () => {
 watch(
   () => props.opcionesSlas,
   (newSlas) => {
-    if (newSlas.length > 0 && filtros.value.sla === undefined) {
-      filtros.value.sla = null
+    if (newSlas.length > 0) {
+      filtros.value.sla ??= null
       // console.log('🔄 Filtro SLA inicializado')
     }
   },
@@ -170,8 +170,8 @@ watch(
 watch(
   () => props.opcionesRoles,
   (newRoles) => {
-    if (newRoles.length > 0 && filtros.value.rol === undefined) {
-      filtros.value.rol = null
+    if (newRoles.length > 0) {
+      filtros.value.rol ??= null
       // console.log('🔄 Filtro Rol inicializado')
     }
   },

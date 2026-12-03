@@ -260,7 +260,7 @@ const cargarDashboard = async () => {
     }
 
     // Filtro Es Leída (booleano) - CRÍTICO: Enviar correctamente
-    if (filtros.value.esLeida !== null && filtros.value.esLeida !== undefined) {
+    if (typeof filtros.value.esLeida === 'boolean') {
       // Convertir booleano a string para query params
       params.esLeida = String(filtros.value.esLeida)
     }
