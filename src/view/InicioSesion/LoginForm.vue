@@ -95,6 +95,11 @@
         <div class="text-center text-grey-5 text-caption q-mt-sm app-version">
           {{ appVersion }}
         </div>
+        
+        <div v-if="fechaDespliegue" class="text-center text-grey-5 text-caption app-version">
+          {{ fechaDespliegue }}
+        </div>
+
       </q-card>
     </div>
 
@@ -152,6 +157,16 @@ export default {
       ],
     }
   },
+
+  computed: {
+  fechaDespliegue() {
+    const m = this.appVersion.match(/^v(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/)
+    if (!m) return null
+    const [, yyyy, mm, dd, hh, min] = m
+    return `Desplegado: ${dd}/${mm}/${yyyy} ${hh}:${min}`
+  },
+},
+
 
   methods: {
     async login() {
